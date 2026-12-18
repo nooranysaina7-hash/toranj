@@ -1,0 +1,166 @@
+# toranj
+Toranj - Persian Inspired Personal Planner
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ترنج | دفتر برنامه‌ریزی من</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&display=swap');
+
+*{box-sizing:border-box}
+body{
+margin:0;
+font-family:'Vazirmatn',sans-serif;
+background:#f7f0df;
+color:#473b2c;
+}
+header{
+background:#234d55;
+color:#f8e9c5;
+padding:28px 20px;
+text-align:center;
+border-bottom:5px solid #bd9852;
+}
+header h1{font-size:35px;margin:0}
+header p{margin:8px 0 0;color:#ead8ae}
+.container{max-width:650px;margin:auto;padding:18px}
+.card{
+background:#fffaf0;
+border:1px solid #e6d7b8;
+border-radius:18px;
+padding:18px;
+margin:15px 0;
+box-shadow:0 4px 15px #8b74401a;
+}
+h2{font-size:19px;color:#28545a;margin-top:0}
+input,textarea{
+width:100%;padding:12px;
+border:1px solid #d9c9a5;
+border-radius:10px;
+font-family:inherit;
+font-size:15px;
+margin:7px 0;
+background:#fffdf8;
+}
+button{
+background:#28545a;color:#fff4d9;
+border:0;border-radius:10px;
+padding:11px 17px;
+font-family:inherit;cursor:pointer;
+margin-top:7px;
+}
+button:active{transform:scale(.97)}
+.item{
+display:flex;align-items:center;
+gap:9px;padding:10px 0;
+border-bottom:1px solid #eee3ce;
+}
+.item input{width:auto;margin:0}
+.done{text-decoration:line-through;color:#999}
+.water{display:flex;justify-content:space-between;align-items:center}
+#glasses{font-size:25px;color:#bd9852;letter-spacing:3px}
+footer{text-align:center;padding:25px;color:#947c53;font-size:13px}
+</style>
+</head>
+<body>
+
+<header>
+<div style="font-size:30px">❋</div>
+<h1>ترنج</h1>
+<p>دفتر کوچک روزهای قشنگ من</p>
+<div id="today"></div>
+</header>
+
+<main class="container">
+
+<section class="card">
+<h2>🌿 برنامه امروز من</h2>
+<input id="taskInput" placeholder="چه کاری می‌خواهی انجام بدهی؟">
+<button onclick="addTask()">افزودن کار +</button>
+<div id="tasks"></div>
+</section>
+
+<section class="card">
+<h2>💧 یادآور آب خوردن</h2>
+<p>امروز چند لیوان آب نوشیدی؟</p>
+<div class="water">
+<span id="glasses">○ ○ ○ ○ ○ ○ ○ ○</span>
+<strong id="waterCount">۰ از ۸</strong>
+</div>
+<button onclick="drink()">یک لیوان نوشیدم 💧</button>
+<button onclick="resetWater()" style="background:#a27e48">شروع دوباره</button>
+</section>
+
+<section class="card">
+<h2>📜 یادداشت روزانه</h2>
+<textarea id="note" rows="5" placeholder="امروز چه گذشت؟ چه احساسی داری؟"></textarea>
+<button onclick="saveNote()">ذخیره یادداشت</button>
+<span id="saved"></span>
+</section>
+
+<section class="card">
+<h2>✨ جمله امروز من</h2>
+<p style="line-height:2">«هر روز، فرصتی تازه برای ساختن زندگی دلخواهم است.»</p>
+</section>
+
+</main>
+
+<footer>ساخته شده با عشق | ترنج 🍊</footer>
+
+<script>
+const fa=n=>new Intl.NumberFormat('fa-IR').format(n);
+document.getElementById('today').textContent=
+new Date().toLocaleDateString('fa-IR',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+
+let tasks=JSON.parse(localStorage.getItem('toranj_tasks')||'[]');
+let water=Number(localStorage.getItem('toranj_water')||0);
+
+function render(){
+document.getElementById('tasks').innerHTML='';
+tasks.forEach((t,i)=>{
+let d=document.createElement('div');
+d.className='item';
+let c=document.createElement('input');
+c.type='checkbox';c.checked=t.done;
+c.onchange=()=>{tasks[i].done=c.checked;saveTasks()};
+let s=document.createElement('span');
+s.textContent=t.text;
+if(t.done)s.className='done';
+let b=document.createElement('button');
+b.textContent='×';
+b.style.marginRight='auto';
+b.onclick=()=>{tasks.splice(i,1);saveTasks()};
+d.append(c,s,b);
+document.getElementById('tasks').append(d);
+});
+}
+function addTask(){
+let x=document.getElementById('taskInput');
+if(!x.value.trim())return;
+tasks.push({text:x.value.trim(),done:false});
+x.value='';saveTasks();
+}
+function saveTasks(){
+localStorage.setItem('toranj_tasks',JSON.stringify(tasks));
+render();
+}
+function updateWater(){
+document.getElementById('waterCount').textContent=fa(water)+' از ۸';
+document.getElementById('glasses').textContent=
+Array.from({length:8},(_,i)=>i<water?'●':'○').join(' ');
+localStorage.setItem('toranj_water',water);
+}
+function drink(){water=Math.min(8,water+1);updateWater()}
+function resetWater(){water=0;updateWater()}
+function saveNote(){
+localStorage.setItem('toranj_note',document.getElementById('note').value);
+document.getElementById('saved').textContent=' ذخیره شد ❤️';
+}
+document.getElementById('note').value=localStorage.getItem('toranj_note')||'';
+render();updateWater();
+</script>
+</body>
+</html>
