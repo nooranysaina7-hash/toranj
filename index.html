@@ -605,6 +605,7 @@ footer{text-align:center;color:#e5c990;font-size:10px;padding:15px 0 5px}
   </div>
 </section>
 
+
 <!-- صفحه قاعدگی من -->
 <section class="panel" id="period">
   <h2>🌸 تقویم قاعدگی من</h2>
@@ -612,7 +613,6 @@ footer{text-align:center;color:#e5c990;font-size:10px;padding:15px 0 5px}
 
   <div class="card">
     <h3>ثبت دوره قاعدگی</h3>
-
     <label for="periodStart">روز شروع قاعدگی</label>
     <input type="date" id="periodStart">
 
@@ -639,11 +639,23 @@ footer{text-align:center;color:#e5c990;font-size:10px;padding:15px 0 5px}
   </div>
 
   <div class="card">
+    <h3>🔮 پیش‌بینی چرخه بعدی</h3>
+    <p id="nextPeriodResult">هنوز اطلاعات کافی برای پیش‌بینی نداریم.</p>
+    <p id="pmsResult"></p>
+    <label for="pmsDays">روزهای PMS قبل از قاعدگی</label>
+    <input type="number" id="pmsDays" min="1" max="14" value="5">
+    <button class="btn gold" onclick="savePmsDays()">
+      ذخیره تنظیمات 🌷
+    </button>
+  </div>
+
+  <div class="card">
     <h3>سوابق قاعدگی من</h3>
     <div id="periodHistory"></div>
   </div>
 </section>
 <!-- پایان صفحه قاعدگی من -->
+
 
 <div class="music">
   <span id="trackName">پرویز مشکاتیان – در غم</span>
@@ -1214,10 +1226,76 @@ function renderPeriodHistory(){
     </div>
   `).join('');
 }
+/* پیش‌بینی چرخه و روزهای PMS */
 
+function savePmsDays(){
+  const days = Number($('pmsDays').value);
+
+  if(!Number.isInteger(days) || days < 1 || days > 14){
+    alert('تعداد روزهای PMS باید بین ۱ تا ۱۴ باشد.');
+    return;
+  }
+
+  localStorage.setItem('toranj_pms_days', days);
+  renderPeriodPrediction();
+
+  $('pmsResult').textContent = 'تنظیمات PMS ذخیره شد 🌷';
+}
+
+function renderPeriodPrediction(){
+  const pmsDays = Number(
+    localStorage.getItem('toranj_pms_days') || 5
+  );
+
+  $('pmsDays').value = pmsDays;
+
+  const starts = periodHistory
+    .map(item => item.start)
+    .sort();
+
+  if(starts.length < 2){
+    $('nextPeriodResult').textContent =
+      'برای پیش‌بینی، باید تاریخ شروع حداقل دو دوره را ثبت کنی.';
+    $('pmsResult').textContent =
+      'بعد از ثبت دوره دوم، زمان احتمالی چرخه بعدی نمایش داده می‌شود.';
+    return;
+  }
+
+  const intervals = [];
+
+  for(let i = Math.max(1, starts.length - 4); i < starts.length; i++){
+    const a = new Date(starts[i-1] + 'T12:00:00');
+    const b = new Date(starts[i] + 'T12:00:00');
+
+    intervals.push(Math.round((b - a) / 86400000));
+  }
+
+  const average = Math.round(
+    intervals.reduce((sum, value) => sum + value, 0) /
+    intervals.length
+  );
+
+  const lastStart = new Date(starts[starts.length-1] + 'T12:00:00');
+
+  const nextDate = new Date(lastStart);
+  nextDate.setDate(nextDate.getDate() + average);
+
+  const pmsDate = new Date(nextDate);
+  pmsDate.setDate(pmsDate.getDate() - pmsDays);
+
+  $('nextPeriodResult').textContent =
+    '🌸 تاریخ احتمالی شروع دوره بعدی: ' +
+    nextDate.toLocaleDateString('fa-IR');
+
+  $('pmsResult').textContent =
+    '💗 شروع احتمالی PMS: ' +
+    pmsDate.toLocaleDateString('fa-IR') +
+    ' (حدود ' + faNumber(pmsDays) + ' روز قبل از قاعدگی)';
+}
 function renderPeriod(){
   renderPeriodCalendar();
   renderPeriodHistory();
+  renderPeriodPrediction();
 }
 
 renderPeriod();
