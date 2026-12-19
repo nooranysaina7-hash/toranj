@@ -160,6 +160,136 @@ footer{text-align:center;color:#e5c990;font-size:10px;padding:15px 0 5px}
   .panel{padding:13px}
   header h1{font-size:30px}
 }
+
+/* بخش چای ترنج */
+.tea-card {
+  margin: 24px auto;
+  padding: 20px 12px;
+  max-width: 420px;
+  text-align: center;
+  border: 1px solid #d5ad63;
+  border-radius: 18px;
+  background: rgba(255, 246, 224, .88);
+  color: #641b27;
+  direction: rtl;
+  overflow: hidden;
+}
+
+.tea-title {
+  font-size: 19px;
+  font-weight: 800;
+  margin-bottom: 12px;
+}
+
+.tea-scene {
+  position: relative;
+  height: 155px;
+  width: 220px;
+  margin: auto;
+}
+
+.tea-saucer {
+  position: absolute;
+  width: 125px;
+  height: 17px;
+  border-radius: 50%;
+  background: linear-gradient(#fff5dc, #d9b879);
+  border: 2px solid #b58b45;
+  bottom: 20px;
+  left: 47px;
+  box-shadow: 0 4px 5px #641b2733;
+}
+
+.tea-glass {
+  position: absolute;
+  width: 54px;
+  height: 91px;
+  left: 82px;
+  bottom: 32px;
+  border: 3px solid #b7a58b;
+  border-top: 2px solid #d9c9ad;
+  border-radius: 13px 13px 19px 19px;
+  background: linear-gradient(90deg, #ffffff88, #ffffff12 35%, #ffffff66 80%);
+  clip-path: polygon(8% 0, 92% 0, 78% 100%, 22% 100%);
+  overflow: hidden;
+  z-index: 2;
+}
+
+.tea-liquid {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 68%;
+  background: linear-gradient(90deg, #8b281b, #c44a20, #792014);
+  border-radius: 0 0 15px 15px;
+  animation: tea-wave 2.5s ease-in-out infinite;
+}
+
+.tea-sugar {
+  position: absolute;
+  width: 17px;
+  height: 17px;
+  background: #fffaf0;
+  border: 1px solid #d8c9a9;
+  border-radius: 3px;
+  left: 42px;
+  bottom: 35px;
+  z-index: 4;
+  animation: sugar-jump 3.5s ease-in infinite;
+}
+
+.tea-drop {
+  position: absolute;
+  width: 7px;
+  height: 10px;
+  border-radius: 70% 30% 65% 35%;
+  background: #a83b22;
+  opacity: 0;
+  z-index: 5;
+}
+
+.drop-one {
+  left: 76px;
+  bottom: 95px;
+  animation: tea-splash 3.5s 1.1s infinite;
+}
+
+.drop-two {
+  left: 139px;
+  bottom: 90px;
+  animation: tea-splash 3.5s 1.2s infinite;
+}
+
+.drop-three {
+  left: 104px;
+  bottom: 112px;
+  animation: tea-splash 3.5s 1.15s infinite;
+}
+
+.tea-message {
+  margin-top: 8px;
+  font-size: 13px;
+  color: #80502e;
+}
+
+@keyframes sugar-jump {
+  0%, 15% { transform: translate(0,0) rotate(0); }
+  35% { transform: translate(27px, -67px) rotate(120deg); }
+  48%, 100% { transform: translate(43px, -18px) rotate(250deg); }
+}
+
+@keyframes tea-splash {
+  0%, 30% { opacity: 0; transform: translate(0,0) scale(.4); }
+  40% { opacity: 1; }
+  65% { opacity: 0; transform: translate(var(--move, 12px), -24px) scale(1); }
+  100% { opacity: 0; }
+}
+
+@keyframes tea-wave {
+  0%, 100% { transform: skewX(0); }
+  50% { transform: skewX(3deg); }
+}
 </style>
 </head>
 
@@ -210,6 +340,27 @@ footer{text-align:center;color:#e5c990;font-size:10px;padding:15px 0 5px}
       <button class="btn small" onclick="resetWater()">شروع دوباره</button>
     </div>
   </div>
+
+  <!-- بخش چای ترنج -->
+  <div class="tea-card">
+    <div class="tea-title">امروز چای خوردی؟ ☺️</div>
+
+    <div class="tea-scene">
+      <div class="tea-saucer"></div>
+      <div class="tea-glass">
+        <div class="tea-liquid"></div>
+      </div>
+      <div class="tea-sugar"></div>
+      <span class="tea-drop drop-one"></span>
+      <span class="tea-drop drop-two"></span>
+      <span class="tea-drop drop-three"></span>
+    </div>
+
+    <div class="tea-message">
+      یه استکان چای قندپهلو برای حال خوبت ❤️
+    </div>
+  </div>
+  <!-- پایان بخش چای -->
 </section>
 
 <section class="panel" id="treasure">
