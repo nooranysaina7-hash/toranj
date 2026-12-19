@@ -1,166 +1,543 @@
-# toranj
-Toranj - Persian Inspired Personal Planner
-
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ترنج | دفتر برنامه‌ریزی من</title>
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&display=swap');
+<meta name="theme-color" content="#641b27">
+<title>ترنج</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
+<style>
+:root{
+  --red:#641b27;
+  --deep:#3c101a;
+  --gold:#d5ad63;
+  --cream:#f7edda;
+  --paper:#fffaf0;
+  --green:#526b50;
+}
 *{box-sizing:border-box}
 body{
-margin:0;
-font-family:'Vazirmatn',sans-serif;
-background:#f7f0df;
-color:#473b2c;
+  margin:0;
+  font-family:'Vazirmatn',sans-serif;
+  color:var(--deep);
+  background:#eadcc2;
+  min-height:100vh;
 }
-header{
-background:#234d55;
-color:#f8e9c5;
-padding:28px 20px;
-text-align:center;
-border-bottom:5px solid #bd9852;
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+.page{
+  max-width:760px;
+  margin:auto;
+  min-height:100vh;
+  padding:12px;
+  background:
+  radial-gradient(ellipse at center,rgba(255,255,255,.16),transparent 65%),
+  repeating-linear-gradient(45deg,rgba(213,173,99,.09) 0 2px,transparent 2px 9px),
+  #641b27;
+  border-left:5px double var(--gold);
+  border-right:5px double var(--gold);
 }
-header h1{font-size:35px;margin:0}
-header p{margin:8px 0 0;color:#ead8ae}
-.container{max-width:650px;margin:auto;padding:18px}
-.card{
-background:#fffaf0;
-border:1px solid #e6d7b8;
-border-radius:18px;
-padding:18px;
-margin:15px 0;
-box-shadow:0 4px 15px #8b74401a;
+.frame{
+  border:2px solid var(--gold);
+  padding:7px;
+  min-height:calc(100vh - 24px);
+  background:
+  repeating-linear-gradient(90deg,rgba(213,173,99,.08) 0 2px,transparent 2px 13px),
+  #641b27;
 }
-h2{font-size:19px;color:#28545a;margin-top:0}
+.inner{
+  border:1px solid rgba(213,173,99,.8);
+  min-height:calc(100vh - 44px);
+  padding:15px;
+  background:rgba(60,16,26,.42);
+}
+header{text-align:center;color:var(--cream);padding:12px 0 20px}
+.logo{
+  width:82px;height:82px;margin:0 auto 8px;
+  border:3px double var(--gold);border-radius:50%;
+  display:grid;place-items:center;
+  font-size:42px;color:var(--gold);
+  background:radial-gradient(circle,#8c3540,#3c101a);
+  box-shadow:0 0 0 5px rgba(213,173,99,.12);
+}
+header h1{font-size:35px;margin:4px 0;color:#f0d69f}
+header p{font-size:12px;color:#ead8b8;margin:0}
+.date-line{font-size:12px;color:#e6c98f;margin-top:12px}
+.tabs{
+  display:flex;gap:6px;flex-wrap:wrap;
+  margin:0 0 15px;
+}
+.tab{
+  flex:1;min-width:90px;padding:11px 5px;
+  color:#f7e8c9;background:#4b1520;
+  border:1px solid #b88e4d;border-radius:9px;
+  font-size:13px;
+}
+.tab.active{background:#d4ad67;color:#3c101a;font-weight:800}
+.panel{
+  display:none;background:var(--paper);
+  border:3px double #c49a55;border-radius:12px;
+  padding:17px;margin-bottom:12px;
+  box-shadow:0 5px 16px #25091055;
+}
+.panel.active{display:block}
+h2{font-size:19px;color:var(--red);margin:0 0 13px}
+h3{font-size:15px;color:var(--red);margin:18px 0 9px}
+.subtitle{font-size:12px;color:#806b54;margin:-7px 0 14px}
 input,textarea{
-width:100%;padding:12px;
-border:1px solid #d9c9a5;
-border-radius:10px;
-font-family:inherit;
-font-size:15px;
-margin:7px 0;
-background:#fffdf8;
+  width:100%;padding:11px;border:1px solid #d6c3a0;
+  border-radius:8px;background:#fffdf8;color:#38251e;
+  outline:none;margin:5px 0 9px;
 }
-button{
-background:#28545a;color:#fff4d9;
-border:0;border-radius:10px;
-padding:11px 17px;
-font-family:inherit;cursor:pointer;
-margin-top:7px;
+textarea{min-height:95px;resize:vertical}
+input:focus,textarea:focus{border-color:#a47b3d}
+.btn{
+  background:var(--red);color:#fff3dc;
+  border:1px solid #bd9655;border-radius:8px;
+  padding:10px 15px;font-size:13px;
 }
-button:active{transform:scale(.97)}
-.item{
-display:flex;align-items:center;
-gap:9px;padding:10px 0;
-border-bottom:1px solid #eee3ce;
+.btn.gold{background:#c59a53;color:#35151b}
+.btn.small{padding:6px 10px;font-size:11px}
+.row{display:flex;gap:8px;align-items:center}
+.row input{flex:1;min-width:0}
+.card{
+  background:#fff8e9;border:1px solid #e4d2ad;
+  border-radius:10px;padding:13px;margin:10px 0;
 }
-.item input{width:auto;margin:0}
-.done{text-decoration:line-through;color:#999}
-.water{display:flex;justify-content:space-between;align-items:center}
-#glasses{font-size:25px;color:#bd9852;letter-spacing:3px}
-footer{text-align:center;padding:25px;color:#947c53;font-size:13px}
+.task{
+  display:flex;align-items:center;gap:9px;
+  border-bottom:1px solid #eadfc9;padding:10px 2px;
+  font-size:13px;
+}
+.task span{flex:1;overflow-wrap:anywhere}
+.task.done span{text-decoration:line-through;color:#9a8b78}
+.task input{width:18px;height:18px;margin:0;accent-color:#647a50}
+.delete{border:0;background:transparent;color:#a33;font-size:17px}
+.stat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.stat{
+  text-align:center;background:#f4e8d1;
+  border:1px solid #d9c39b;border-radius:9px;padding:13px 5px;
+}
+.stat strong{display:block;font-size:19px;color:var(--red)}
+.stat small{font-size:11px;color:#78634c}
+.water-count{font-size:30px;font-weight:800;color:var(--red);text-align:center}
+.water-glasses{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin:12px}
+.glass{font-size:24px;opacity:.25}
+.glass.filled{opacity:1}
+.progress{
+  height:13px;border-radius:20px;background:#e8dcc5;overflow:hidden;
+  margin:9px 0;
+}
+.progress span{
+  display:block;height:100%;width:0%;
+  background:linear-gradient(90deg,#9c7139,#e2c47f);
+  border-radius:20px;transition:width .3s;
+}
+.asset-item{
+  border:1px solid #e1d0ad;border-radius:9px;
+  padding:12px;margin:9px 0;background:#fffaf0;
+}
+.asset-head{display:flex;justify-content:space-between;gap:8px}
+.asset-head strong{color:var(--red)}
+.asset-detail{font-size:12px;color:#806b54;margin-top:6px;line-height:1.9}
+.positive{color:#46734a}
+.negative{color:#b23b37}
+.bar-row{display:flex;align-items:center;gap:8px;margin:9px 0;font-size:11px}
+.bar-row label{width:75px}
+.bar-bg{flex:1;height:12px;background:#e8dcc5;border-radius:20px;overflow:hidden}
+.bar-fill{height:100%;background:#a77a3f;border-radius:20px}
+.empty{text-align:center;color:#99866d;font-size:12px;padding:18px}
+.music{
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  color:#f4e4c4;border:1px solid #b78e4f;
+  border-radius:10px;padding:10px;margin-top:14px;font-size:12px;
+}
+.music input{width:85px;margin:0;accent-color:#d5ad63}
+footer{text-align:center;color:#e5c990;font-size:10px;padding:15px 0 5px}
+.hidden{display:none!important}
+@media(max-width:420px){
+  .inner{padding:10px}
+  .panel{padding:13px}
+  header h1{font-size:30px}
+}
 </style>
 </head>
+
 <body>
+<div class="page">
+<div class="frame">
+<div class="inner">
 
 <header>
-<div style="font-size:30px">❋</div>
-<h1>ترنج</h1>
-<p>دفتر کوچک روزهای قشنگ من</p>
-<div id="today"></div>
+  <div class="logo">✺</div>
+  <h1>ترنج</h1>
+  <p>دفتر روزگار، آرزوها و گنجینه‌های من</p>
+  <div class="date-line" id="today"></div>
 </header>
 
-<main class="container">
+<nav class="tabs">
+  <button class="tab active" data-tab="diary">روزنگار</button>
+  <button class="tab" data-tab="treasure">گنجینه</button>
+  <button class="tab" data-tab="assets">دارایی‌ها</button>
+</nav>
 
-<section class="card">
-<h2>🌿 برنامه امروز من</h2>
-<input id="taskInput" placeholder="چه کاری می‌خواهی انجام بدهی؟">
-<button onclick="addTask()">افزودن کار +</button>
-<div id="tasks"></div>
+<section class="panel active" id="diary">
+  <h2>🌿 روزنگار من</h2>
+  <p class="subtitle">امروز را با آرامش و نظم بساز.</p>
+
+  <div class="card">
+    <h3>کارهای امروز</h3>
+    <div class="row">
+      <input id="taskInput" placeholder="چه کاری باید انجام بدهم؟">
+      <button class="btn" onclick="addTask()">افزودن</button>
+    </div>
+    <div id="taskList"></div>
+  </div>
+
+  <div class="card">
+    <h3>یادداشت‌های من</h3>
+    <textarea id="note" placeholder="هر چیزی که دوست داری اینجا بنویس..."></textarea>
+    <small class="subtitle">یادداشت‌ها به‌صورت خودکار ذخیره می‌شوند.</small>
+  </div>
+
+  <div class="card">
+    <h3>💧 همراه آب خوردنت</h3>
+    <div class="water-count"><span id="waterCount">0</span> / 8</div>
+    <div class="water-glasses" id="waterGlasses"></div>
+    <div style="text-align:center">
+      <button class="btn" onclick="changeWater(1)">+ یک لیوان آب</button>
+      <button class="btn small" onclick="changeWater(-1)">کم کردن</button>
+      <button class="btn small" onclick="resetWater()">شروع دوباره</button>
+    </div>
+  </div>
 </section>
 
-<section class="card">
-<h2>💧 یادآور آب خوردن</h2>
-<p>امروز چند لیوان آب نوشیدی؟</p>
-<div class="water">
-<span id="glasses">○ ○ ○ ○ ○ ○ ○ ○</span>
-<strong id="waterCount">۰ از ۸</strong>
+<section class="panel" id="treasure">
+  <h2>🏺 گنجینهٔ ترنج</h2>
+  <p class="subtitle">برای آرزوهایی که آرام‌آرام به واقعیت تبدیل می‌شوند.</p>
+
+  <div class="card">
+    <h3>هدف پس‌انداز من</h3>
+    <input id="goalName" placeholder="نام هدف؛ مثلاً خرید خانه">
+    <input id="goalTarget" type="number" min="0" placeholder="مبلغ هدف به تومان">
+    <input id="goalSaved" type="number" min="0" placeholder="مبلغ پس‌اندازشده به تومان">
+    <button class="btn gold" onclick="saveGoal()">ذخیرهٔ هدف</button>
+    <div id="goalDisplay"></div>
+  </div>
+
+  <div class="card">
+    <h3>گنجینهٔ دارایی‌ها</h3>
+    <div class="stat-grid">
+      <div class="stat"><strong id="totalAssets">۰</strong><small>ارزش فعلی دارایی‌ها (تومان)</small></div>
+      <div class="stat"><strong id="totalProfit">۰</strong><small>سود / زیان ثبت‌شده (تومان)</small></div>
+    </div>
+    <p class="subtitle" style="margin-top:12px">برای ثبت جزئیات دارایی‌ها به بخش «دارایی‌ها» برو.</p>
+  </div>
+</section>
+
+<section class="panel" id="assets">
+  <h2>💎 دفتر دارایی‌ها</h2>
+  <p class="subtitle">طلا، سکه، سپرده، صندوق سرمایه‌گذاری و سایر دارایی‌ها.</p>
+
+  <div class="card">
+    <h3>ثبت دارایی تازه</h3>
+    <input id="assetName" placeholder="نام دارایی؛ مثلاً سکه پارسیان">
+    <input id="assetType" placeholder="نوع؛ طلا، سکه، سپرده و ...">
+    <input id="assetDate" type="date">
+    <input id="assetBuy" type="number" min="0" placeholder="مبلغ خرید (تومان)">
+    <input id="assetNow" type="number" min="0" placeholder="ارزش فعلی (تومان)">
+    <button class="btn gold" onclick="addAsset()">ثبت در گنجینه</button>
+  </div>
+
+  <div class="card">
+    <h3>دارایی‌های ثبت‌شده</h3>
+    <div id="assetList"></div>
+  </div>
+
+  <div class="card">
+    <h3>نمای کلی دارایی‌ها</h3>
+    <div id="assetChart"></div>
+  </div>
+</section>
+
+<div class="music">
+  <span>🎵 موسیقی سنتور</span>
+  <button class="btn small gold" id="musicButton" onclick="toggleMusic()">پخش موسیقی</button>
+  <span>صدا</span>
+  <input type="range" min="0" max="1" step="0.05" value="0.5" id="volume">
 </div>
-<button onclick="drink()">یک لیوان نوشیدم 💧</button>
-<button onclick="resetWater()" style="background:#a27e48">شروع دوباره</button>
-</section>
 
-<section class="card">
-<h2>📜 یادداشت روزانه</h2>
-<textarea id="note" rows="5" placeholder="امروز چه گذشت؟ چه احساسی داری؟"></textarea>
-<button onclick="saveNote()">ذخیره یادداشت</button>
-<span id="saved"></span>
-</section>
+<audio id="santur" src="santur.mp3" loop preload="none"></audio>
 
-<section class="card">
-<h2>✨ جمله امروز من</h2>
-<p style="line-height:2">«هر روز، فرصتی تازه برای ساختن زندگی دلخواهم است.»</p>
-</section>
+<footer>✦ ترنج؛ دفتر کوچک آرزوهای بزرگ من ✦</footer>
 
-</main>
-
-<footer>ساخته شده با عشق | ترنج 🍊</footer>
+</div>
+</div>
+</div>
 
 <script>
-const fa=n=>new Intl.NumberFormat('fa-IR').format(n);
-document.getElementById('today').textContent=
-new Date().toLocaleDateString('fa-IR',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+const $ = id => document.getElementById(id);
 
-let tasks=JSON.parse(localStorage.getItem('toranj_tasks')||'[]');
-let water=Number(localStorage.getItem('toranj_water')||0);
+function read(key, fallback){
+  try{
+    const value = localStorage.getItem(key);
+    return value === null ? fallback : JSON.parse(value);
+  }catch(e){return fallback}
+}
+function save(key,value){
+  localStorage.setItem(key,JSON.stringify(value));
+}
 
-function render(){
-document.getElementById('tasks').innerHTML='';
-tasks.forEach((t,i)=>{
-let d=document.createElement('div');
-d.className='item';
-let c=document.createElement('input');
-c.type='checkbox';c.checked=t.done;
-c.onchange=()=>{tasks[i].done=c.checked;saveTasks()};
-let s=document.createElement('span');
-s.textContent=t.text;
-if(t.done)s.className='done';
-let b=document.createElement('button');
-b.textContent='×';
-b.style.marginRight='auto';
-b.onclick=()=>{tasks.splice(i,1);saveTasks()};
-d.append(c,s,b);
-document.getElementById('tasks').append(d);
+let tasks = read('toranj_tasks',[]);
+let water = Number(localStorage.getItem('toranj_water') || 0);
+let goals = read('toranj_goals',[]);
+let assets = read('toranj_assets',[]);
+
+function faNumber(n){
+  return Number(n || 0).toLocaleString('fa-IR');
+}
+
+$('today').textContent = new Date().toLocaleDateString('fa-IR',{
+  weekday:'long',year:'numeric',month:'long',day:'numeric'
 });
+
+document.querySelectorAll('.tab').forEach(button=>{
+  button.addEventListener('click',()=>{
+    document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+    button.classList.add('active');
+    $(button.dataset.tab).classList.add('active');
+  });
+});
+
+/* کارهای روزانه */
+function renderTasks(){
+  const list = $('taskList');
+  list.innerHTML = '';
+  if(!tasks.length){
+    list.innerHTML='<div class="empty">هنوز کاری ثبت نکرده‌ای.</div>';
+    return;
+  }
+  tasks.forEach((task,index)=>{
+    const row=document.createElement('div');
+    row.className='task'+(task.done?' done':'');
+    const check=document.createElement('input');
+    check.type='checkbox';
+    check.checked=!!task.done;
+    check.addEventListener('change',()=>{
+      tasks[index].done=check.checked;
+      save('toranj_tasks',tasks);
+      renderTasks();
+    });
+    const text=document.createElement('span');
+    text.textContent=task.text || task;
+    const del=document.createElement('button');
+    del.className='delete';
+    del.textContent='×';
+    del.onclick=()=>{
+      tasks.splice(index,1);
+      save('toranj_tasks',tasks);
+      renderTasks();
+    };
+    row.append(check,text,del);
+    list.appendChild(row);
+  });
 }
 function addTask(){
-let x=document.getElementById('taskInput');
-if(!x.value.trim())return;
-tasks.push({text:x.value.trim(),done:false});
-x.value='';saveTasks();
+  const value=$('taskInput').value.trim();
+  if(!value)return;
+  tasks.push({text:value,done:false});
+  save('toranj_tasks',tasks);
+  $('taskInput').value='';
+  renderTasks();
 }
-function saveTasks(){
-localStorage.setItem('toranj_tasks',JSON.stringify(tasks));
-render();
+$('taskInput').addEventListener('keydown',e=>{
+  if(e.key==='Enter')addTask();
+});
+
+/* یادداشت */
+$('note').value=localStorage.getItem('toranj_note') || '';
+$('note').addEventListener('input',()=>{
+  localStorage.setItem('toranj_note',$('note').value);
+});
+
+/* آب */
+function renderWater(){
+  $('waterCount').textContent=faNumber(water);
+  $('waterGlasses').innerHTML='';
+  for(let i=0;i<8;i++){
+    const glass=document.createElement('span');
+    glass.className='glass'+(i<water?' filled':'');
+    glass.textContent='🥛';
+    $('waterGlasses').appendChild(glass);
+  }
+  localStorage.setItem('toranj_water',water);
 }
-function updateWater(){
-document.getElementById('waterCount').textContent=fa(water)+' از ۸';
-document.getElementById('glasses').textContent=
-Array.from({length:8},(_,i)=>i<water?'●':'○').join(' ');
-localStorage.setItem('toranj_water',water);
+function changeWater(amount){
+  water=Math.max(0,Math.min(8,water+amount));
+  renderWater();
 }
-function drink(){water=Math.min(8,water+1);updateWater()}
-function resetWater(){water=0;updateWater()}
-function saveNote(){
-localStorage.setItem('toranj_note',document.getElementById('note').value);
-document.getElementById('saved').textContent=' ذخیره شد ❤️';
+function resetWater(){
+  water=0;
+  renderWater();
 }
-document.getElementById('note').value=localStorage.getItem('toranj_note')||'';
-render();updateWater();
+
+/* هدف پس‌انداز */
+function saveGoal(){
+  const name=$('goalName').value.trim();
+  const target=Number($('goalTarget').value);
+  const saved=Number($('goalSaved').value);
+  if(!name || target<=0 || saved<0){
+    alert('نام هدف و مبلغ‌های معتبر را وارد کن.');
+    return;
+  }
+  goals=[{name,target,saved}];
+  save('toranj_goals',goals);
+  renderGoal();
+}
+function renderGoal(){
+  const box=$('goalDisplay');
+  box.innerHTML='';
+  if(!goals.length){
+    box.innerHTML='<div class="empty">هنوز هدفی ثبت نشده است.</div>';
+    return;
+  }
+  const g=goals[0];
+  const percent=Math.min(100,g.saved/g.target*100);
+  const title=document.createElement('h3');
+  title.textContent=g.name;
+  const info=document.createElement('div');
+  info.className='asset-detail';
+  info.textContent=faNumber(g.saved)+' تومان از '+faNumber(g.target)+' تومان';
+  const bar=document.createElement('div');
+  bar.className='progress';
+  const fill=document.createElement('span');
+  fill.style.width=percent+'%';
+  bar.appendChild(fill);
+  const p=document.createElement('div');
+  p.className='asset-detail';
+  p.textContent='پیشرفت: '+faNumber(Math.round(percent))+'٪';
+  box.append(title,info,bar,p);
+  $('goalName').value=g.name;
+  $('goalTarget').value=g.target;
+  $('goalSaved').value=g.saved;
+}
+
+/* دارایی‌ها */
+function addAsset(){
+  const name=$('assetName').value.trim();
+  const type=$('assetType').value.trim() || 'سایر';
+  const date=$('assetDate').value;
+  const buy=Number($('assetBuy').value);
+  const now=Number($('assetNow').value);
+  if(!name || buy<0 || now<0 || !$('assetBuy').value || !$('assetNow').value){
+    alert('نام دارایی و مبلغ خرید و ارزش فعلی را وارد کن.');
+    return;
+  }
+  assets.push({name,type,date,buy,now});
+  save('toranj_assets',assets);
+  ['assetName','assetType','assetDate','assetBuy','assetNow'].forEach(id=>$(id).value='');
+  renderAssets();
+}
+function renderAssets(){
+  const list=$('assetList');
+  list.innerHTML='';
+  if(!assets.length){
+    list.innerHTML='<div class="empty">هنوز دارایی‌ای ثبت نکرده‌ای.</div>';
+  }
+  assets.forEach((a,index)=>{
+    const profit=a.now-a.buy;
+    const item=document.createElement('div');
+    item.className='asset-item';
+    const head=document.createElement('div');
+    head.className='asset-head';
+    const name=document.createElement('strong');
+    name.textContent=a.name;
+    const del=document.createElement('button');
+    del.className='delete';
+    del.textContent='×';
+    del.title='حذف دارایی';
+    del.onclick=()=>{
+      if(confirm('این دارایی حذف شود؟')){
+        assets.splice(index,1);
+        save('toranj_assets',assets);
+        renderAssets();
+      }
+    };
+    head.append(name,del);
+    const detail=document.createElement('div');
+    detail.className='asset-detail';
+    detail.textContent='نوع: '+a.type+' | تاریخ خرید: '+(a.date || 'ثبت نشده')+
+      ' | مبلغ خرید: '+faNumber(a.buy)+' تومان'+
+      ' | ارزش فعلی: '+faNumber(a.now)+' تومان';
+    const result=document.createElement('div');
+    result.className='asset-detail '+(profit>=0?'positive':'negative');
+    result.textContent=(profit>=0?'سود: ':'زیان: ')+faNumber(Math.abs(profit))+' تومان';
+    item.append(head,detail,result);
+    list.appendChild(item);
+  });
+
+  const total=assets.reduce((s,a)=>s+a.now,0);
+  const profit=assets.reduce((s,a)=>s+(a.now-a.buy),0);
+  $('totalAssets').textContent=faNumber(total);
+  $('totalProfit').textContent=(profit<0?'−':'')+faNumber(Math.abs(profit));
+
+  const chart=$('assetChart');
+  chart.innerHTML='';
+  if(!assets.length){
+    chart.innerHTML='<div class="empty">پس از ثبت دارایی‌ها، نمودار اینجا نمایش داده می‌شود.</div>';
+    return;
+  }
+  const max=Math.max(...assets.map(a=>a.now),1);
+  assets.forEach(a=>{
+    const row=document.createElement('div');
+    row.className='bar-row';
+    const label=document.createElement('label');
+    label.textContent=a.name;
+    const bg=document.createElement('div');
+    bg.className='bar-bg';
+    const fill=document.createElement('div');
+    fill.className='bar-fill';
+    fill.style.width=(a.now/max*100)+'%';
+    bg.appendChild(fill);
+    const amount=document.createElement('span');
+    amount.textContent=faNumber(a.now);
+    row.append(label,bg,amount);
+    chart.appendChild(row);
+  });
+}
+
+/* موسیقی */
+const audio=$('santur');
+audio.volume=0.5;
+function toggleMusic(){
+  if(audio.paused){
+    audio.play().then(()=>{
+      $('musicButton').textContent='توقف موسیقی';
+    }).catch(()=>{
+      alert('فایل santur.mp3 هنوز در مخزن ترنج قرار نگرفته یا قابل پخش نیست.');
+    });
+  }else{
+    audio.pause();
+    $('musicButton').textContent='پخش موسیقی';
+  }
+}
+$('volume').addEventListener('input',e=>{
+  audio.volume=Number(e.target.value);
+});
+audio.addEventListener('pause',()=>{
+  $('musicButton').textContent='پخش موسیقی';
+});
+audio.addEventListener('play',()=>{
+  $('musicButton').textContent='توقف موسیقی';
+});
+
+/* شروع برنامه */
+renderTasks();
+renderWater();
+renderGoal();
+renderAssets();
 </script>
 </body>
 </html>
