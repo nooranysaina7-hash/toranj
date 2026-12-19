@@ -290,7 +290,143 @@ footer{text-align:center;color:#e5c990;font-size:10px;padding:15px 0 5px}
   0%, 100% { transform: skewX(0); }
   50% { transform: skewX(3deg); }
 }
-</style>
+/* بخش خواب من */
+.sleep-card {
+  margin: 24px auto;
+  padding: 20px 14px;
+  max-width: 420px;
+  direction: rtl;
+  text-align: center;
+  color: #641b27;
+  background: linear-gradient(145deg,#fff8e9,#f2e3c8);
+  border: 1px solid #d5ad63;
+  border-radius: 22px;
+  box-shadow: 0 5px 18px rgba(80,35,25,.12);
+}
+
+.sleep-heading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.sleep-heading-icon {
+  font-size: 42px;
+}
+
+.sleep-heading h3 {
+  margin: 0;
+  font-size: 21px;
+}
+
+.sleep-subtitle {
+  margin: 5px 0 18px;
+  color: #98734c;
+  font-size: 12px;
+}
+
+.sleep-field {
+  margin: 14px 0;
+  text-align: right;
+}
+
+.sleep-field label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.sleep-field input,
+.sleep-field select {
+  width: 100%;
+  padding: 11px;
+  border: 1px solid #d9bd8c;
+  border-radius: 11px;
+  background: #fffaf0;
+  color: #641b27;
+  font-family: inherit;
+}
+
+.sleep-save-btn,
+.sleep-report-btn {
+  width: 100%;
+  margin-top: 10px;
+  padding: 12px;
+  border: 0;
+  border-radius: 12px;
+  background: #641b27;
+  color: #fff5df;
+  font-family: inherit;
+  font-weight: 700;
+}
+
+.sleep-report-btn {
+  background: #b58b4c;
+}
+
+.sleep-result {
+  margin-top: 13px;
+  padding: 12px;
+  border-radius: 12px;
+  background: #f3e5c9;
+  color: #641b27;
+  font-weight: 700;
+  line-height: 2;
+}
+
+.sleep-report {
+  display: none;
+  margin-top: 16px;
+  padding: 13px;
+  border-radius: 14px;
+  background: #fffaf0;
+  text-align: right;
+}
+
+.sleep-report.show {
+  display: block;
+}
+
+.sleep-chart {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  gap: 7px;
+  height: 145px;
+  margin: 18px 0 8px;
+  padding: 5px;
+  border-bottom: 1px solid #d9bd8c;
+}
+
+.sleep-bar-item {
+  display: flex;
+  flex: 1;
+  height: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+  font-size: 10px;
+  color: #805c43;
+}
+
+.sleep-bar {
+  width: 70%;
+  max-width: 28px;
+  min-height: 3px;
+  border-radius: 8px 8px 2px 2px;
+  background: linear-gradient(to top,#641b27,#d5ad63);
+}
+
+.sleep-stats {
+  margin-top: 12px;
+  line-height: 2.2;
+  font-size: 13px;
+  color: #641b27;
+}</style>
 </head>
 
 <body>
@@ -361,7 +497,64 @@ footer{text-align:center;color:#e5c990;font-size:10px;padding:15px 0 5px}
     </div>
   </div>
   <!-- پایان بخش چای -->
-</section>
+<!-- بخش خواب من -->
+<div class="sleep-card">
+
+  <div class="sleep-heading">
+    <span class="sleep-heading-icon">🛏️</span>
+    <h3>🌙 خواب من</h3>
+  </div>
+
+  <p class="sleep-subtitle">
+    خواب آرام، شروع یک روز قشنگ‌تر است.
+  </p>
+
+  <div class="sleep-field">
+    <label for="sleepDate">📅 تاریخ بیدار شدن</label>
+    <input type="date" id="sleepDate">
+  </div>
+
+  <div class="sleep-field">
+    <label for="sleepTime">🌙 ساعت خوابیدن</label>
+    <input type="time" id="sleepTime">
+  </div>
+
+  <div class="sleep-field">
+    <label for="wakeTime">☀️ ساعت بیدار شدن</label>
+    <input type="time" id="wakeTime">
+  </div>
+
+  <div class="sleep-field">
+    <label for="sleepQuality">✨ کیفیت خوابت چطور بود؟</label>
+    <select id="sleepQuality">
+      <option value="5">عالی 😍</option>
+      <option value="4">خوب 🌷</option>
+      <option value="3">متوسط 🙂</option>
+      <option value="2">ضعیف 😴</option>
+      <option value="1">خیلی بد 🥺</option>
+    </select>
+  </div>
+
+  <button class="sleep-save-btn" onclick="saveSleep()">
+    ثبت خواب من 🌙
+  </button>
+
+  <div id="sleepResult" class="sleep-result">
+    هنوز گزارشی از خوابت ثبت نکردی.
+  </div>
+
+  <button class="sleep-report-btn" onclick="toggleSleepReport()">
+    📊 گزارش هفتگی خواب
+  </button>
+
+  <div id="sleepReport" class="sleep-report">
+    <h3>گزارش هفت روز گذشته</h3>
+    <div id="sleepChart" class="sleep-chart"></div>
+    <div id="sleepStats" class="sleep-stats"></div>
+  </div>
+
+</div>
+<!-- پایان بخش خواب --></section>
 
 <section class="panel" id="treasure">
   <h2>🏺 گنجینهٔ ترنج</h2>
@@ -728,7 +921,144 @@ audio.addEventListener('play', () => {
 
 loadTrack(0);
 
-/* شروع برنامه */
+/* خواب من */
+let sleepRecords = read('toranj_sleep', {});
+
+function todayISO(){
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth()+1).padStart(2,'0');
+  const day = String(d.getDate()).padStart(2,'0');
+  return `${y}-${m}-${day}`;
+}
+
+$('sleepDate').value = todayISO();
+
+function sleepDuration(start,end){
+  let a = start.split(':').map(Number);
+  let b = end.split(':').map(Number);
+  let minutes = (b[0]*60+b[1]) - (a[0]*60+a[1]);
+  if(minutes <= 0) minutes += 1440;
+  return minutes;
+}
+
+function formatSleep(minutes){
+  const h = Math.floor(minutes/60);
+  const m = minutes%60;
+  return `${faNumber(h)} ساعت و ${faNumber(m)} دقیقه`;
+}
+
+function saveSleep(){
+  const date = $('sleepDate').value;
+  const start = $('sleepTime').value;
+  const end = $('wakeTime').value;
+  const quality = Number($('sleepQuality').value);
+
+  if(!date || !start || !end){
+    alert('تاریخ خواب، ساعت خواب و بیداری را وارد کن.');
+    return;
+  }
+
+  const duration = sleepDuration(start,end);
+
+  if(duration < 60 || duration > 960){
+    alert('مدت خواب واردشده غیرعادی است؛ ساعت‌ها را بررسی کن.');
+    return;
+  }
+
+  sleepRecords[date] = {start,end,quality,duration};
+  save('toranj_sleep',sleepRecords);
+
+  $('sleepResult').textContent =
+    '🌙 مدت خواب تو: ' + formatSleep(duration) +
+    ' | کیفیت: ' + ['','خیلی بد','ضعیف','متوسط','خوب','عالی'][quality];
+
+  renderSleepReport();
+}
+
+function toggleSleepReport(){
+  const report = $('sleepReport');
+  report.classList.toggle('show');
+  if(report.classList.contains('show')) renderSleepReport();
+}
+
+function renderSleepReport(){
+  const chart = $('sleepChart');
+  const stats = $('sleepStats');
+  chart.innerHTML = '';
+
+  const days = [];
+  for(let i=6;i>=0;i--){
+    const d = new Date();
+    d.setDate(d.getDate()-i);
+    const date = todayISOFrom(d);
+    days.push({
+      date,
+      label: d.toLocaleDateString('fa-IR',{weekday:'short'}),
+      record: sleepRecords[date]
+    });
+  }
+
+  const recorded = days.filter(d=>d.record);
+  const total = recorded.reduce((s,d)=>s+d.record.duration,0);
+  const avg = recorded.length ? Math.round(total/recorded.length) : 0;
+  const quality = recorded.length
+    ? recorded.reduce((s,d)=>s+d.record.quality,0)/recorded.length
+    : 0;
+
+  days.forEach(day=>{
+    const item = document.createElement('div');
+    item.className = 'sleep-bar-item';
+
+    const hours = day.record ? day.record.duration/60 : 0;
+    const value = document.createElement('small');
+    value.textContent = day.record ? hours.toFixed(1) : '—';
+
+    const bar = document.createElement('div');
+    bar.className = 'sleep-bar';
+    bar.style.height = day.record
+      ? Math.max(4,Math.min(100,hours/12*100))+'%'
+      : '3px';
+
+    const label = document.createElement('span');
+    label.textContent = day.label;
+
+    item.append(value,bar,label);
+    chart.appendChild(item);
+  });
+
+  const qualityNames = ['','خیلی بد','ضعیف','متوسط','خوب','عالی'];
+
+  stats.textContent = recorded.length
+    ? `شب‌های ثبت‌شده: ${faNumber(recorded.length)} از ۷ شب
+میانگین خواب: ${formatSleep(avg)}
+میانگین کیفیت خواب: ${qualityNames[Math.round(quality)]}`
+    : 'هنوز اطلاعاتی برای گزارش این هفته ثبت نشده است.';
+}
+
+function todayISOFrom(d){
+  const y = d.getFullYear();
+  const m = String(d.getMonth()+1).padStart(2,'0');
+  const day = String(d.getDate()).padStart(2,'0');
+  return `${y}-${m}-${day}`;
+}
+
+function showSavedSleep(){
+  const date = $('sleepDate').value;
+  const record = sleepRecords[date];
+  if(!record) return;
+
+  $('sleepTime').value = record.start;
+  $('wakeTime').value = record.end;
+  $('sleepQuality').value = record.quality;
+  $('sleepResult').textContent =
+    '🌙 مدت خواب تو: ' + formatSleep(record.duration);
+}
+
+$('sleepDate').addEventListener('change',showSavedSleep);
+
+showSavedSleep();
+renderSleepReport();/* شروع برنامه */
 renderTasks();
 renderWater();
 renderGoal();
