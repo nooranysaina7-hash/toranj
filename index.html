@@ -613,11 +613,21 @@ footer{text-align:center;color:#e5c990;font-size:10px;padding:15px 0 5px}
 
   <div class="card">
     <h3>ثبت دوره قاعدگی</h3>
-    <label for="periodStart">روز شروع قاعدگی</label>
-    <input type="date" id="periodStart">
+    <label>روز شروع قاعدگی</label>
+<div class="row" style="gap:6px">
+  <select id="periodStartDay"></select>
+  <select id="periodStartMonth"></select>
+  <select id="periodStartYear"></select>
+</div>
+<input type="hidden" id="periodStart">
 
-    <label for="periodEnd">روز پایان قاعدگی</label>
-    <input type="date" id="periodEnd">
+<label>روز پایان قاعدگی</label>
+<div class="row" style="gap:6px">
+  <select id="periodEndDay"></select>
+  <select id="periodEndMonth"></select>
+  <select id="periodEndYear"></select>
+</div>
+<input type="hidden" id="periodEnd">
 
     <button class="btn gold" onclick="savePeriod()">
       ثبت تاریخ‌ها 🌷
@@ -1174,7 +1184,102 @@ function getJalaliParts(date){
 
   return result;
 }
+/* انتخاب تاریخ شمسی */
 
+const jalaliMonths = [
+  'فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور',
+  'مهر','آبان','آذر','دی','بهمن','اسفند'
+];
+
+function jalaliToISO(year, month, day){
+  const dayOfYear = month <= 6
+    ? (month - 1) * 31 + day - 1
+    : 186 + (month - 7) * 30 + day - 1;
+
+  const approximate = new Date(
+    year + 621, 2, 20 + dayOfYear, 12
+  );
+
+  for(let offset = -4; offset <= 4; offset++){
+    const candidate = new Date(approximate);
+    candidate.setDate(candidate.getDate() + offset);
+
+    const p = getJalaliParts(candidate);
+
+    if(
+      p.year === year &&
+      p.month === month &&
+      p.day === day
+    ){
+      return todayISOFrom(candidate);
+    }
+  }
+
+  return '';
+}
+
+function setupJalaliPicker(prefix){
+  const daySelect = $(prefix + 'Day');
+  const monthSelect = $(prefix + 'Month');
+  const yearSelect = $(prefix + 'Year');
+
+  daySelect.innerHTML = '';
+  monthSelect.innerHTML = '';
+  yearSelect.innerHTML = '';
+
+  jalaliMonths.forEach((name, index)=>{
+    monthSelect.add(new Option(name, index + 1));
+  });
+
+  for(let y = 1380; y <= 1450; y++){
+    yearSelect.add(new Option(faNumber(y), y));
+  }
+
+  const today = getJalaliParts(new Date());
+
+  yearSelect.value = today.year;
+monthSelect.value = today.month;
+
+for(let d = 1; d <= 31; d++){
+  daySelect.add(new Option(faNumber(d), d));
+}
+
+daySelect.value = today.day;
+
+function updateDate(){
+    const previousDay = Number(daySelect.value) || today.day;
+    const month = Number(monthSelect.value);
+    const year = Number(yearSelect.value);
+
+    let maxDay = month <= 6 ? 31 : month <= 11 ? 30 : 29;
+
+    if(month === 12 && jalaliToISO(year, 12, 30)){
+      maxDay = 30;
+    }
+
+    daySelect.innerHTML = '';
+
+    for(let d = 1; d <= maxDay; d++){
+      daySelect.add(new Option(faNumber(d), d));
+    }
+
+    const selectedDay = Math.min(previousDay, maxDay);
+    daySelect.value = selectedDay;
+
+    $(prefix).value = jalaliToISO(
+      year, month, selectedDay
+    );
+  }
+
+  updateDate();
+
+  daySelect.addEventListener('change', updateDate);
+  monthSelect.addEventListener('change', updateDate);
+  yearSelect.addEventListener('change', updateDate);
+}
+
+setupJalaliPicker('periodStart');
+setupJalaliPicker('periodEnd');
 function changePeriodMonth(amount){
   const current = getJalaliParts(periodMonthDate);
   const first = new Date(periodMonthDate);
@@ -1280,28 +1385,11 @@ function renderPeriodHistory(){
 
   $('periodHistory').innerHTML = periodHistory.map(item => `
     <div style="padding:10px;border-bottom:1px solid #eadbc5">
-      🌸 شروع:
-      ${new Date(item.start + 'T12:00:00').toLocaleDateString('fa-IR')}
+      🌸 شروع: ${new Date(item.start + 'T12:00:00').toLocaleDateString('fa-IR-u-ca-persian')}
       <br>
-      پایان:
-      ${new Date(item.end + 'T12:00:00').toLocaleDateString('fa-IR')}
+      🌷 پایان: ${new Date(item.end + 'T12:00:00').toLocaleDateString('fa-IR-u-ca-persian')}
     </div>
   `).join('');
-}
-/* پیش‌بینی چرخه و روزهای PMS */
-
-function savePmsDays(){
-  const days = Number($('pmsDays').value);
-
-  if(!Number.isInteger(days) || days < 1 || days > 14){
-    alert('تعداد روزهای PMS باید بین ۱ تا ۱۴ باشد.');
-    return;
-  }
-
-  localStorage.setItem('toranj_pms_days', days);
-  renderPeriodPrediction();
-
-  $('pmsResult').textContent = 'تنظیمات PMS ذخیره شد 🌷';
 }
 
 function renderPeriodPrediction(){
@@ -1347,11 +1435,11 @@ function renderPeriodPrediction(){
 
   $('nextPeriodResult').textContent =
     '🌸 تاریخ احتمالی شروع دوره بعدی: ' +
-    nextDate.toLocaleDateString('fa-IR');
+    nextDate.toLocaleDateString('fa-IR-u-ca-persian');
 
   $('pmsResult').textContent =
     '💗 شروع احتمالی PMS: ' +
-    pmsDate.toLocaleDateString('fa-IR') +
+    pmsDate.toLocaleDateString('fa-IR-u-ca-persian') +
     ' (حدود ' + faNumber(pmsDays) + ' روز قبل از قاعدگی)';
 }
 function renderPeriod(){
