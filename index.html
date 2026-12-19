@@ -605,6 +605,46 @@ footer{text-align:center;color:#e5c990;font-size:10px;padding:15px 0 5px}
   </div>
 </section>
 
+<!-- صفحه قاعدگی من -->
+<section class="panel" id="period">
+  <h2>🌸 تقویم قاعدگی من</h2>
+  <p class="subtitle">مراقبت از خودم، با آرامش و آگاهی.</p>
+
+  <div class="card">
+    <h3>ثبت دوره قاعدگی</h3>
+
+    <label for="periodStart">روز شروع قاعدگی</label>
+    <input type="date" id="periodStart">
+
+    <label for="periodEnd">روز پایان قاعدگی</label>
+    <input type="date" id="periodEnd">
+
+    <button class="btn gold" onclick="savePeriod()">
+      ثبت تاریخ‌ها 🌷
+    </button>
+    <p id="periodMessage" class="subtitle"></p>
+  </div>
+
+  <div class="card">
+    <h3>تقویم ماهانه من</h3>
+    <div class="row" style="justify-content:space-between;align-items:center">
+      <button class="btn small" onclick="changePeriodMonth(-1)">ماه قبل</button>
+      <strong id="periodMonth"></strong>
+      <button class="btn small" onclick="changePeriodMonth(1)">ماه بعد</button>
+    </div>
+    <div id="periodCalendar"></div>
+    <small class="subtitle">
+      روزهای ثبت‌شده قاعدگی در تقویم مشخص می‌شوند.
+    </small>
+  </div>
+
+  <div class="card">
+    <h3>سوابق قاعدگی من</h3>
+    <div id="periodHistory"></div>
+  </div>
+</section>
+<!-- پایان صفحه قاعدگی من -->
+
 <div class="music">
   <span id="trackName">پرویز مشکاتیان – در غم</span>
 
@@ -1064,6 +1104,123 @@ renderTasks();
 renderWater();
 renderGoal();
 renderAssets();
+
+/* تقویم قاعدگی ترنج */
+
+let periodHistory = read('toranj_period_history', []);
+let periodMonthDate = new Date();
+
+function savePeriod(){
+  const start = $('periodStart').value;
+  const end = $('periodEnd').value;
+
+  if(!start || !end){
+    $('periodMessage').textContent = 'لطفاً تاریخ شروع و پایان را وارد کن.';
+    return;
+  }
+
+  if(end < start){
+    $('periodMessage').textContent = 'تاریخ پایان نمی‌تواند قبل از شروع باشد.';
+    return;
+  }
+
+  const existing = periodHistory.findIndex(item => item.start === start);
+
+  const record = {start, end};
+
+  if(existing >= 0){
+    periodHistory[existing] = record;
+  }else{
+    periodHistory.push(record);
+  }
+
+  periodHistory.sort((a,b) => a.start.localeCompare(b.start));
+  save('toranj_period_history', periodHistory);
+
+  $('periodMessage').textContent = 'تاریخ‌ها با موفقیت ثبت شدند 🌷';
+  renderPeriod();
+}
+
+function changePeriodMonth(amount){
+  periodMonthDate.setMonth(periodMonthDate.getMonth() + amount);
+  renderPeriodCalendar();
+}
+
+function renderPeriodCalendar(){
+  const year = periodMonthDate.getFullYear();
+  const month = periodMonthDate.getMonth();
+
+  $('periodMonth').textContent =
+    new Intl.DateTimeFormat('fa-IR', {
+      year:'numeric',
+      month:'long'
+    }).format(periodMonthDate);
+
+  const firstDay = new Date(year, month, 1);
+  const lastDay = new Date(year, month + 1, 0);
+  const offset = (firstDay.getDay() + 6) % 7;
+
+  let html = `
+    <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center">
+      ${['ش','ی','د','س','چ','پ','ج'].map(day =>
+        `<strong style="padding:6px">${day}</strong>`
+      ).join('')}
+  `;
+
+  for(let i=0; i<offset; i++){
+    html += '<span></span>';
+  }
+
+  for(let day=1; day<=lastDay.getDate(); day++){
+    const date = new Date(year, month, day);
+    const dateString =
+      `${year}-${String(month+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+
+    const isPeriod = periodHistory.some(item =>
+      dateString >= item.start && dateString <= item.end
+    );
+
+    html += `
+      <div style="
+        padding:9px 2px;
+        border-radius:12px;
+        background:${isPeriod ? '#d9a1a8' : '#f5eee4'};
+        color:${isPeriod ? '#641b27' : '#553b32'};
+        font-weight:${isPeriod ? 'bold' : 'normal'};
+      ">
+        ${new Intl.NumberFormat('fa-IR').format(day)}
+        ${isPeriod ? '🌸' : ''}
+      </div>
+    `;
+  }
+
+  html += '</div>';
+  $('periodCalendar').innerHTML = html;
+}
+
+function renderPeriodHistory(){
+  if(periodHistory.length === 0){
+    $('periodHistory').textContent = 'هنوز دوره‌ای ثبت نکردی.';
+    return;
+  }
+
+  $('periodHistory').innerHTML = periodHistory.map(item => `
+    <div style="padding:10px;border-bottom:1px solid #eadbc5">
+      🌸 شروع:
+      ${new Date(item.start + 'T12:00:00').toLocaleDateString('fa-IR')}
+      <br>
+      پایان:
+      ${new Date(item.end + 'T12:00:00').toLocaleDateString('fa-IR')}
+    </div>
+  `).join('');
+}
+
+function renderPeriod(){
+  renderPeriodCalendar();
+  renderPeriodHistory();
+}
+
+renderPeriod();
 </script>
 </body>
 </html>
