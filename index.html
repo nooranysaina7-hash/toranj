@@ -1153,24 +1153,75 @@ function savePeriod(){
   renderPeriod();
 }
 
+function getJalaliParts(date){
+  const parts = new Intl.DateTimeFormat('fa-IR-u-ca-persian', {
+    year: 'numeric',
+    month: 'numeric',
+    day: 'numeric'
+  }).formatToParts(date);
+
+  const result = {};
+
+  parts.forEach(part => {
+    if(['year','month','day'].includes(part.type)){
+      result[part.type] = Number(
+        part.value.replace(/[۰-۹]/g, d =>
+          '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)
+        )
+      );
+    }
+  });
+
+  return result;
+}
+
 function changePeriodMonth(amount){
-  periodMonthDate.setMonth(periodMonthDate.getMonth() + amount);
+  const current = getJalaliParts(periodMonthDate);
+  const first = new Date(periodMonthDate);
+  first.setHours(12,0,0,0);
+
+  while(getJalaliParts(first).day !== 1){
+    first.setDate(first.getDate() - 1);
+  }
+
+  if(amount > 0){
+    first.setDate(first.getDate() + 1);
+
+    while(true){
+      const p = getJalaliParts(first);
+      if(p.month !== current.month || p.year !== current.year) break;
+      first.setDate(first.getDate() + 1);
+    }
+  } else {
+    first.setDate(first.getDate() - 1);
+
+    while(getJalaliParts(first).day !== 1){
+      first.setDate(first.getDate() - 1);
+    }
+  }
+
+  periodMonthDate = first;
   renderPeriodCalendar();
 }
 
 function renderPeriodCalendar(){
-  const year = periodMonthDate.getFullYear();
-  const month = periodMonthDate.getMonth();
+  const current = getJalaliParts(periodMonthDate);
 
   $('periodMonth').textContent =
-    new Intl.DateTimeFormat('fa-IR', {
-      year:'numeric',
-      month:'long'
+    new Intl.DateTimeFormat('fa-IR-u-ca-persian', {
+      year: 'numeric',
+      month: 'long'
     }).format(periodMonthDate);
 
-  const firstDay = new Date(year, month, 1);
-  const lastDay = new Date(year, month + 1, 0);
-  const offset = (firstDay.getDay() + 6) % 7;
+  const firstDay = new Date(periodMonthDate);
+  firstDay.setHours(12,0,0,0);
+
+  while(getJalaliParts(firstDay).day !== 1){
+    firstDay.setDate(firstDay.getDate() - 1);
+  }
+
+  // شروع هفته از شنبه
+  const offset = (firstDay.getDay() + 1) % 7;
 
   let html = `
     <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center">
@@ -1179,14 +1230,23 @@ function renderPeriodCalendar(){
       ).join('')}
   `;
 
-  for(let i=0; i<offset; i++){
+  for(let i = 0; i < offset; i++){
     html += '<span></span>';
   }
 
-  for(let day=1; day<=lastDay.getDate(); day++){
-    const date = new Date(year, month, day);
-    const dateString =
-      `${year}-${String(month+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+  const date = new Date(firstDay);
+
+  while(true){
+    const parts = getJalaliParts(date);
+
+    if(parts.year !== current.year || parts.month !== current.month){
+      break;
+    }
+
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2,'0');
+    const d = String(date.getDate()).padStart(2,'0');
+    const dateString = `${y}-${m}-${d}`;
 
     const isPeriod = periodHistory.some(item =>
       dateString >= item.start && dateString <= item.end
@@ -1200,10 +1260,12 @@ function renderPeriodCalendar(){
         color:${isPeriod ? '#641b27' : '#553b32'};
         font-weight:${isPeriod ? 'bold' : 'normal'};
       ">
-        ${new Intl.NumberFormat('fa-IR').format(day)}
+        ${parts.day.toLocaleString('fa-IR')}
         ${isPeriod ? '🌸' : ''}
       </div>
     `;
+
+    date.setDate(date.getDate() + 1);
   }
 
   html += '</div>';
