@@ -262,13 +262,17 @@ footer{text-align:center;color:#e5c990;font-size:10px;padding:15px 0 5px}
 </section>
 
 <div class="music">
-  <span>🎵 موسیقی سنتور</span>
+  <span id="trackName">پرویز مشکاتیان – در غم</span>
+
+  <button class="btn small gold" onclick="previousTrack()">قبلی</button>
   <button class="btn small gold" id="musicButton" onclick="toggleMusic()">پخش موسیقی</button>
+  <button class="btn small gold" onclick="nextTrack()">بعدی</button>
+
   <span>صدا</span>
   <input type="range" min="0" max="1" step="0.05" value="0.5" id="volume">
 </div>
 
-<audio id="santur" src="santur.mp3" loop preload="none"></audio>
+<audio id="santur" loop preload="none"></audio>
 
 <footer>✦ ترنج؛ دفتر کوچک آرزوهای بزرگ من ✦</footer>
 
@@ -509,29 +513,70 @@ function renderAssets(){
 }
 
 /* موسیقی */
-const audio=$('santur');
-audio.volume=0.5;
-function toggleMusic(){
-  if(audio.paused){
-    audio.play().then(()=>{
-      $('musicButton').textContent='توقف موسیقی';
-    }).catch(()=>{
-      alert('فایل santur.mp3 هنوز در مخزن ترنج قرار نگرفته یا قابل پخش نیست.');
+const audio = $('santur');
+
+const tracks = [
+  {
+    name: 'پرویز مشکاتیان – در غم',
+    src: 'Parviz%20Moshkatian%20Dar%20Gham.mp3'
+  },
+  {
+    name: 'ساری گلین – نسخه ۱',
+    src: 'SariGelin-01.mp3'
+  },
+  {
+    name: 'ساری گلین – نسخه ۲',
+    src: 'SariGelin-02.mp3'
+  }
+];
+
+let currentTrack = 0;
+audio.volume = 0.5;
+
+function loadTrack(index, autoplay = false) {
+  currentTrack = (index + tracks.length) % tracks.length;
+  audio.src = tracks[currentTrack].src;
+  $('trackName').textContent = tracks[currentTrack].name;
+  audio.load();
+
+  if (autoplay) {
+    audio.play().catch(() => {
+      alert('پخش آهنگ ممکن نشد. نام فایل‌ها را بررسی کن.');
     });
-  }else{
-    audio.pause();
-    $('musicButton').textContent='پخش موسیقی';
   }
 }
-$('volume').addEventListener('input',e=>{
-  audio.volume=Number(e.target.value);
+
+function toggleMusic() {
+  if (audio.paused) {
+    audio.play().catch(() => {
+      alert('پخش آهنگ ممکن نشد.');
+    });
+  } else {
+    audio.pause();
+  }
+}
+
+function nextTrack() {
+  loadTrack(currentTrack + 1, true);
+}
+
+function previousTrack() {
+  loadTrack(currentTrack - 1, true);
+}
+
+$('volume').addEventListener('input', e => {
+  audio.volume = Number(e.target.value);
 });
-audio.addEventListener('pause',()=>{
-  $('musicButton').textContent='پخش موسیقی';
+
+audio.addEventListener('pause', () => {
+  $('musicButton').textContent = 'پخش موسیقی';
 });
-audio.addEventListener('play',()=>{
-  $('musicButton').textContent='توقف موسیقی';
+
+audio.addEventListener('play', () => {
+  $('musicButton').textContent = 'توقف موسیقی';
 });
+
+loadTrack(0);
 
 /* شروع برنامه */
 renderTasks();
